@@ -1,22 +1,21 @@
 
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom"; 
+import React, { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./App.css";
+import WeatherError from "./WeatherError";
 
-  const Weather = () => {
-  const [city, setCity] = useState("Sambalpur");
+const INITIAL_CITY = "Bhubaneswar";
+
+const Weather = () => {
+  const [city, setCity] = useState(INITIAL_CITY);
   const [weather, setWeather] = useState(null);
   const [error, setError] = useState("");
-  const navigate = useNavigate(); 
+  const navigate = useNavigate();
 
-  useEffect(() => {
-    fetchWeather();
-  }, []);
-
-  const fetchWeather = async () => {
+  const fetchWeather = useCallback(async (cityToFetch) => {
     try {
       const response = await fetch(
-        `http://localhost:5000/api/weather/data?city=${city}`
+        `http://localhost:5000/api/weather/data?city=${encodeURIComponent(cityToFetch)}`
       );
       const result = await response.json();
 
@@ -26,16 +25,20 @@ import "./App.css";
       } else {
         setWeather(null);
         setError(result.error || "City not Found");
-        navigate("/error", { state: { message: result.error || "City not Found" } }); 
+        navigate("/error", { state: { message: result.error || "City not Found" } });
       }
-    } catch (err) {
+    } catch {
       setError("Failed to fetch weather data");
       setWeather(null);
-      navigate("/error", { state: { message: "Failed to fetch weather data" } }); 
+      navigate("/error", { state: { message: "Failed to fetch weather data" } });
     }
-  };
+  }, [navigate]);
 
-const getWeatherIconByTemp = (temp) => {
+  useEffect(() => {
+    fetchWeather(INITIAL_CITY);
+  }, [fetchWeather]);
+
+  const getWeatherIconByTemp = (temp) => {
     if (temp >= 35) return "/icons/hot.png";
     if (temp >= 25) return "/icons/sunny.png";
     if (temp >= 15) return "/icons/clouds.png";
@@ -46,8 +49,7 @@ const getWeatherIconByTemp = (temp) => {
     if (hum >= 35) return "/hum/humidity.png";
     if (hum >= 25) return "/hum/smart.png";
     if (hum >= 15) return "/hum/weather.png";
-    if (hum >= 5) return "/hum/fu.png";
-    return "/icons/fuck.png";
+    return "/hum/fuck.png";
   };
 
   const getCityImage = (cityName) => {
@@ -70,10 +72,7 @@ const getWeatherIconByTemp = (temp) => {
 
   return (
     <div className="weather-app">
-      <body>
-  <h1 class="logo-title">Weather Dashboard</h1>
-</body>
--
+      <h1 className="logo-title">Weather Dashboard</h1>
 
       <div className="search-bar">
         <input
@@ -82,17 +81,16 @@ const getWeatherIconByTemp = (temp) => {
           value={city}
           onChange={(e) => setCity(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter")
-            fetchWeather();
-            else if (e.key === "ArrowUp") {
+            if (e.key === "Enter") {
+              fetchWeather(city);
+            } else if (e.key === "ArrowUp") {
               setCity("");
               setWeather(null);
               setError("");
-              setErrorImage(null);
             }
           }}
         />
-        <button onClick={fetchWeather}>Search</button>
+        <button onClick={() => fetchWeather(city)}>Search</button>
       </div>
 
       {error && <WeatherError message={error} />}
@@ -149,13 +147,6 @@ const getWeatherIconByTemp = (temp) => {
     </div>
   );
 };
-  
 
 export default Weather;
-
-
-
-
-
-
 

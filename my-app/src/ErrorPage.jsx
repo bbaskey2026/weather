@@ -1,12 +1,24 @@
 
 import React from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import {
+  isRouteErrorResponse,
+  useLocation,
+  useNavigate,
+  useRouteError,
+} from "react-router-dom";
 import "./App.css";
 
 const ErrorPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const message = location.state?.message || "Something went wrong";
+  const routeError = useRouteError();
+  const routeErrorMessage = isRouteErrorResponse(routeError)
+    ? routeError.statusText
+    : routeError instanceof Error
+      ? routeError.message
+      : "";
+  const message =
+    location.state?.message || routeErrorMessage || "Something went wrong";
 
   return (
     <div className="error-page">
