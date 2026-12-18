@@ -1,16 +1,31 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { createBrowserRouter, Outlet, RouterProvider } from "react-router-dom";
 import Weather from "./Weather";
 import ErrorPage from "./ErrorPage";
 
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <Outlet />,
+    errorElement: <ErrorPage />,
+    children: [
+      {
+        index: true,
+        element: <Weather />,
+      },
+      {
+        path: "error",
+        element: <ErrorPage />,
+      },
+      {
+        path: "*",
+        element: <ErrorPage />,
+      },
+    ],
+  },
+]);
+
 function App() {
-  return (
-    <Router>
-      <Routes>
-        <Route path="/" element={<Weather />} />
-        <Route path="/error" element={<ErrorPage />} />
-      </Routes>
-    </Router>
-  );
+  return <RouterProvider router={router} />;
 }
 
 export default App;
